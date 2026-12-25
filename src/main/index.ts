@@ -80,7 +80,7 @@ if (!app.requestSingleInstanceLock()) {
   // We got the lock, so no Bazecor is running, and these flags only talk to one
   // that is. Starting the whole app because a script asked it to quit, or to
   // change the overlay's opacity, would be the opposite of what was asked.
-  process.stderr.write("Bazecor is not running\n");
+  process.stderr.write("Fullcor is not running\n");
   app.exit(1);
 } else {
   app.on("second-instance", (_event, argv) => {

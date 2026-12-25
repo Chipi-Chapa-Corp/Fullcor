@@ -203,7 +203,7 @@ function NavigationMenu(props: NavigationMenuProps) {
         }`}
       >
         <div className="brand-image block mt-5 mb-8 mx-0 w-full text-center">
-          <img alt="Dygma - Bazecor" src={DygmaLogo} className="block mx-auto my-0 w-10 aspect-square align-top" />
+          <img alt="Fullcor" src={DygmaLogo} className="block mx-auto my-0 w-10 aspect-square align-top" />
         </div>
         <div className="navbar-nav flex flex-wrap h-[inherit] justify-between">
           <div className="topMenu w-full flex flex-col gap-0.5">

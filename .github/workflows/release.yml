@@ -1,304 +1,207 @@
-name: Release
+name: Build and release
 
 on:
   push:
     branches:
-      - "main"
+      - main
+    tags:
+      - 'v*'
   pull_request:
-    branches:
-      - "main"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 jobs:
-  testing:
-    runs-on: ${{ matrix.os }}
-    permissions:
-      contents: write # to be able to publish a GitHub release
-      issues: write # to be able to comment on released issues
-      pull-requests: write # to be able to comment on released pull requests
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-          - os: windows-2022
-          - os: ubuntu-22.04
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/setup-python@v4
-        with:
-          python-version: "3.10"
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.14.0
-      - run: npm install -g yarn
-      - if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y flatpak-builder libudev-dev libusb-1.0-0-dev
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          bash build/validate-metainfo.sh
-      - name: Cache node_modules
-        id: cache-node-modules
-        uses: actions/cache@v3
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json', 'yarn.lock') }}
-      - name: Install node_modules
-        if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: yarn install --frozen-lockfile --network-timeout 300000 # sometimes yarn takes time, therefore, we increase the timeout
-      - run: yarn run test
-
-  build:
-    runs-on: ${{ matrix.os }}
-    needs: [testing]
-    permissions:
-      contents: write # to be able to publish a GitHub release
-      issues: write # to be able to comment on released issues
-      pull-requests: write # to be able to comment on released pull requests
-
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-          - os: windows-2022
-          - os: ubuntu-22.04
-
-    steps:
-      - uses: actions/setup-python@v4
-        with:
-          python-version: "3.10"
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22.14.0
-      - run: npm install -g yarn
-      - if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y flatpak-builder libudev-dev libusb-1.0-0-dev
-          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          bash build/validate-metainfo.sh
-      - if: runner.os == 'Windows'
-        name: Set up Java
-        uses: actions/setup-java@v3
-        with:
-          distribution: "temurin"
-          java-version: "17"
-      - if: runner.os == 'Windows'
-        name: Get JSign
-        shell: bash
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/jsign.jar" https://github.com/ebourg/jsign/releases/download/7.6/jsign-7.6.jar
-          mkdir -p windows_signing
-      - if: runner.os == 'Windows'
-        name: Setup GCloud Auth
-        uses: "google-github-actions/auth@v1"
-        with:
-          credentials_json: "${{ secrets.GCP_SIGNER_SERVICE_ACCOUNT }}"
-      - if: runner.os == 'Windows'
-        name: "Set up GCloud SDK"
-        uses: "google-github-actions/setup-gcloud@v1"
-        env:
-          CLOUDSDK_PYTHON: ${{ env.pythonLocation }}${{ '\python' }}
-        with:
-          version: ">= 416.0.0"
-      - name: Cache node_modules
-        id: cache-node-modules
-        uses: actions/cache@v3
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json', 'yarn.lock') }}
-      - name: Install node_modules
-        if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: yarn install --frozen-lockfile --network-timeout 300000 # sometimes yarn takes time, therefore, we increase the timeout
-      - if: runner.os == 'Windows'
-        name: Prepare Windows code signing
-        # forge.config.ts signs every binary during the build when WINDOWS_SIGN=true, see build/windows-sign-hook.js
-        # DIGICERT_CERT_BASE64 must hold the signing certificate followed by DigiCert's intermediate CA (PEM)
-        shell: bash
-        run: |
-          echo "${{ secrets.DIGICERT_CERT_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/dygma_cert.pem"
-          TOKEN=$(gcloud auth print-access-token)
-          echo "::add-mask::$TOKEN"
-          {
-            echo "WINDOWS_SIGN=true"
-            echo "WINDOWS_SIGN_JSIGN_JAR=$RUNNER_TEMP/jsign.jar"
-            echo "WINDOWS_SIGN_KEYSTORE=${{ secrets.GCP_KEYSTORE }}"
-            echo "WINDOWS_SIGN_KEY_ALIAS=${{ secrets.GCP_WINDOWS_SIGNING_KEY }}"
-            echo "WINDOWS_SIGN_CERT_FILE=$RUNNER_TEMP/dygma_cert.pem"
-            echo "WINDOWS_SIGN_TOKEN=$TOKEN"
-          } >> "$GITHUB_ENV"
-      - if: runner.os == 'macOS'
-        name: Setup Apple certificates
-        env:
-          APPLE_INSTALLER_CERT_BASE64: ${{ secrets.APPLE_INSTALLER_CERT_BASE64 }}
-          APPLE_APPLICATION_CERT_BASE64: ${{ secrets.APPLE_APPLICATION_CERT_BASE64 }}
-          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
-          APPLE_KEYCHAIN_PASSWORD: ${{ secrets.APPLE_KEYCHAIN_PASSWORD }}
-        run: |
-          APPLE_INSTALLER_CERT_PATH=$RUNNER_TEMP/apple_installer.p12
-          APPLE_APPLICATION_CERT_PATH=$RUNNER_TEMP/apple_application.p12
-          KEYCHAIN_PATH=$RUNNER_TEMP/apple-signing.keychain-db
-          # create certificates from base64
-          echo -n "$APPLE_INSTALLER_CERT_BASE64" | base64 --decode -o $APPLE_INSTALLER_CERT_PATH
-          echo -n "$APPLE_APPLICATION_CERT_BASE64" | base64 --decode -o $APPLE_APPLICATION_CERT_PATH
-          # create keychain stuff
-          security create-keychain -p "$APPLE_KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          security set-keychain-settings -lut 21600 $KEYCHAIN_PATH
-          security unlock-keychain -p "$APPLE_KEYCHAIN_PASSWORD" $KEYCHAIN_PATH
-          #import certificates
-          echo "Importing installer cert"
-          security import $APPLE_INSTALLER_CERT_PATH -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH
-          echo "Importing application cert"
-          security import $APPLE_APPLICATION_CERT_PATH -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k $KEYCHAIN_PATH
-          security list-keychain -d user -s $KEYCHAIN_PATH
-          # - run: yarn run lint
-      - if: runner.os == 'macOS'
-        name: Build for MacOS Intel
-        env:
-          APPLE_ID: ${{ secrets.APPLEID }}
-          APPLE_ID_PASSWORD: ${{ secrets.APPLEIDPASS }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: yarn run make-mac-intel
-      - if: runner.os == 'macOS'
-        name: Build for MacOS Arm
-        env:
-          APPLE_ID: ${{ secrets.APPLEID }}
-          APPLE_ID_PASSWORD: ${{ secrets.APPLEIDPASS }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: yarn run make-mac-arm
-      - if: runner.os != 'macOS'
-        name: Build for Linux/Windows
-        env:
-          DEBUG: "@malept/flatpak-bundler" # print flatpak-builder output, otherwise failures only show the exit code
-          BAZECOR_FLATPAK: "true" # the flatpak maker is opt-in, see forge.config.ts
-        run: yarn run make
-      - if: runner.os == 'Linux'
-        name: Rename flatpak bundle
-        # match the AppImage naming: Bazecor-<version>-x64.flatpak
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          FLATPAK=$(find out/make -type f -name '*.flatpak')
-          if [ "$(echo "$FLATPAK" | grep -c .)" -ne 1 ]; then
-            echo "Expected exactly one .flatpak in out/make, found: '$FLATPAK'"
-            exit 1
-          fi
-          mv -v "$FLATPAK" "$(dirname "$FLATPAK")/Bazecor-${VERSION}-x64.flatpak"
-      - if: runner.os == 'Linux'
-        name: Check the flatpak exports its icon
-        # Install the bundle the way users do and fail if the launcher icon is not exported (#1165)
-        run: |
-          FLATPAK=$(find out/make -type f -name '*.flatpak')
-          flatpak install --user --noninteractive --bundle "$FLATPAK" 2>&1 | tee flatpak-install.log
-          if grep -q "Not exporting" flatpak-install.log; then
-            echo "Flatpak refused to export some files, see above"
-            exit 1
-          fi
-          ICON="$HOME/.local/share/flatpak/exports/share/icons/hicolor/512x512/apps/com.dygma.bazecor.png"
-          if [ ! -f "$ICON" ]; then
-            echo "The flatpak does not export its icon: $ICON is missing"
-            find "$HOME/.local/share/flatpak/exports" -print
-            exit 1
-          fi
-          echo "Icon exported: $ICON"
-          flatpak uninstall --user --noninteractive com.dygma.bazecor
-      - if: runner.os == 'Windows'
-        shell: bash
-        name: Get executable into signing folder
-        # we replace empty spaces in the filename with -
-        run: |
-          find out/make -type f -name '*.exe' -exec bash -c 'mv "$1" "${1// /-}"' _ {} \;
-          find out/make -type f -name '*.exe' -exec cp -v {} windows_signing \;
-      - if: runner.os == 'Windows'
-        name: Verify Windows signatures
-        # fails the build if any shipped .exe/.dll/.node or the installer is not validly signed and timestamped
-        shell: pwsh
-        run: ./build/verify-windows-signatures.ps1
-      - name: Upload build
-        uses: actions/upload-artifact@v3
-        with:
-          name: artifacts
-          path: |
-            out/make/**/*.dmg
-            out/make/**/*.AppImage
-            out/make/**/*.flatpak
-            out/make/**/*.zip
-            out/make/**/*.nupkg
-            windows_signing/**/*.exe
-
-      - name: Show build items
-        if: runner.os != 'Windows'
-        run: |
-          ls -R out/make
-
-      - name: Show build items
-        if: runner.os == 'Windows'
-        run: |
-          ls -R windows_signing
-  release:
-    # here we only download the previous artifacts and upload them with release name, just for clarification
-    needs: [build]
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write # to be able to publish a GitHub release
-      issues: write # to be able to comment on released issues
-      pull-requests: write # to be able to comment on released pull requests
-
-    strategy:
-      fail-fast: false
-
-    steps:
-      - name: Setup Nodejs
+      - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22.14.0
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes appstream desktop-file-utils libudev-dev libusb-1.0-0-dev
+
+      - name: Validate desktop metadata and version
+        env:
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          bash build/validate-metainfo.sh
+          python3 - <<'PY'
+          import json, os, xml.etree.ElementTree as ET
+          with open('package.json', 'r', encoding='utf-8') as f:
+              version = json.load(f)['version']
+          metadata = ET.parse('build/com.chipichapa.Fullcor.metainfo.xml')
+          assert metadata.find('releases/release').get('version') == version, \
+              'Update build/com.chipichapa.Fullcor.metainfo.xml release version to match package.json'
+          if os.environ['REF'].startswith('refs/tags/v'):
+              assert os.environ['REF_NAME'] == f'v{version}', \
+                  f'Tag must match package.json version v{version}'
+          PY
+
       - name: Cache node_modules
         id: cache-node-modules
-        uses: actions/cache@v3
+        uses: actions/cache@v4
         with:
           path: node_modules
-          key: release-${{ hashFiles('package.json', 'yarn.lock') }}
-      - name: Install node_modules # we do this so we can use semantic-release
+          key: node-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json', 'yarn.lock') }}
+
+      - name: Install dependencies
         if: steps.cache-node-modules.outputs.cache-hit != 'true'
-        run: yarn install --frozen-lockfile --network-timeout 300000 # sometimes yarn takes time, therefore, we increase the timeout
-      - uses: actions/download-artifact@v4.1.7
-        with:
-          name: artifacts
-          path: ${{ github.workspace }}/artifacts
-      - name: Log downloaded artifacts
-        run: |
-          ls -R ${{ github.workspace }}
-      - name: Extract artifacts into dist folder
-        run: |
-          mkdir dist
-          find ${{ github.workspace }}/artifacts -name '*.exe' -exec cp -v {} ${{ github.workspace }}/dist \;
-          find ${{ github.workspace }}/artifacts -name '*.nupkg' -exec cp -v {} ${{ github.workspace }}/dist \;
-          find ${{ github.workspace }}/artifacts -name '*.AppImage' -exec cp -v {} ${{ github.workspace }}/dist \;
-          find ${{ github.workspace }}/artifacts -name '*.flatpak' -exec cp -v {} ${{ github.workspace }}/dist \;
-          find ${{ github.workspace }}/artifacts -name '*.dmg' -exec cp -v {} ${{ github.workspace }}/dist \;
-          find ${{ github.workspace }}/artifacts -name '*.zip' -exec cp -v {} ${{ github.workspace }}/dist \;
+        run: yarn install --frozen-lockfile --network-timeout 300000
 
-      - name: Log dist folder
-        run: |
-          ls -R ${{ github.workspace}}/dist
-      - name: Upload release
-        uses: actions/upload-artifact@v3
-        with:
-          name: release
-          path: ${{ github.workspace }}/dist
-      - name: Log workspace
-        run: |
-          ls -R ${{ github.workspace}}
+      - name: Run unit tests
+        run: yarn test --run
 
-      - name: Run semantic-release
+  linux:
+    name: Linux x64 Flatpak
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install Flatpak tooling and native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes appstream desktop-file-utils elfutils flatpak flatpak-builder ostree libudev-dev libusb-1.0-0-dev
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Cache node_modules
+        id: cache-node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package.json', 'yarn.lock') }}
+
+      - name: Install dependencies
+        if: steps.cache-node-modules.outputs.cache-hit != 'true'
+        run: yarn install --frozen-lockfile --network-timeout 300000
+
+      - name: Build Flatpak bundle
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
-        run: npx semantic-release
+          DEBUG: '@malept/flatpak-bundler'
+        run: |
+          yarn make-flatpak
+          mkdir -p dist
+          flatpak_file="$(find out/make -type f -name '*.flatpak')"
+          if [[ "$(printf '%s\n' "$flatpak_file" | grep -c .)" -ne 1 ]]; then
+            echo "Expected exactly one .flatpak in out/make, found: $flatpak_file" >&2
+            exit 1
+          fi
+          cp "$flatpak_file" dist/fullcor-linux-x64.flatpak
+          cp build/fullcor.flatpakrepo dist/fullcor.flatpakrepo
+
+      - name: Build Flatpak update repository
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          ./scripts/package-flatpak-repository.sh dist/fullcor-linux-x64.flatpak dist/flatpak-pages
+          test -f dist/flatpak-pages/flatpak/summary
+          test -f dist/flatpak-pages/flatpak/fullcor.flatpakref
+          flatpak remote-add --user --no-gpg-verify fullcor-build \
+            "file://${GITHUB_WORKSPACE}/dist/flatpak-pages/flatpak"
+          flatpak remote-info --user fullcor-build com.chipichapa.Fullcor
+
+      - name: Verify Flatpak installation
+        run: |
+          flatpak install --user --assumeyes --noninteractive --no-deps --bundle dist/fullcor-linux-x64.flatpak
+          app_location="$(flatpak info --user --show-location com.chipichapa.Fullcor)"
+          test -f "${app_location}/export/share/applications/com.chipichapa.Fullcor.desktop"
+          test -f "${app_location}/export/share/icons/hicolor/512x512/apps/com.chipichapa.Fullcor.png"
+
+      - name: Upload Flatpak artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fullcor-linux-x64
+          path: |
+            dist/fullcor-linux-x64.flatpak
+            dist/fullcor.flatpakrepo
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload Flatpak repository for GitHub Pages
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/flatpak-pages
+
+  flatpak-pages:
+    name: Publish Flatpak repository
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [validate, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Deploy Flatpak repository
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  release:
+    name: Publish GitHub Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [validate, linux, flatpak-pages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download distributables
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          pattern: fullcor-*
+          merge-multiple: true
+
+      - name: Verify release contents
+        run: |
+          test -f release-artifacts/fullcor-linux-x64.flatpak
+          test -f release-artifacts/fullcor.flatpakrepo
+
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release-artifacts/* --clobber
+            exit 0
+          fi
+          prerelease_args=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            prerelease_args+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" release-artifacts/* \
+            --generate-notes --title "Fullcor ${GITHUB_REF_NAME#v}" "${prerelease_args[@]}"

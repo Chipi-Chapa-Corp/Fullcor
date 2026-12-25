@@ -1,0 +1,9 @@
+[Flatpak Repo]
+Title=Fullcor
+Url=https://chipi-chapa-corp.github.io/Fullcor/flatpak
+Homepage=https://github.com/Chipi-Chapa-Corp/Fullcor
+Comment=Stable releases of Fullcor
+Description=Stable Flatpak releases of Fullcor, an independent fork of Bazecor for Dygma keyboards
+Icon=https://chipi-chapa-corp.github.io/Fullcor/flatpak/fullcor.png
+DefaultBranch=stable
+GPGVerify=false

@@ -14,10 +14,10 @@ const autoUpdateOptIn = (mainWindow: BrowserWindow) => {
         buttons: ["Decline", "Consent"],
         cancelId: 0,
         defaultId: 1,
-        title: "Bazecor auto update tool",
-        message: "Bazecor will update automatically whenever possible",
+        title: "Fullcor auto update tool",
+        message: "Fullcor will update automatically whenever possible",
         detail:
-          "Do you want to make Bazecor able to auto update automatically?, click consent to authorize automatic downloads of new versions, if you decline this feature, you can enable it again in preferences.",
+          "Do you want to make Fullcor able to auto update automatically?, click consent to authorize automatic downloads of new versions, if you decline this feature, you can enable it again in preferences.",
       };
       dialog.showMessageBox(mainWindow, dialogOpts).then(response => {
         if (response.response === 1) {
@@ -32,10 +32,10 @@ const autoUpdateOptIn = (mainWindow: BrowserWindow) => {
         buttons: ["Consent", "Decline"],
         cancelId: 1,
         defaultId: 0,
-        title: "Bazecor auto update tool",
-        message: "Bazecor will update automatically whenever possible",
+        title: "Fullcor auto update tool",
+        message: "Fullcor will update automatically whenever possible",
         detail:
-          "Do you want to make Bazecor able to auto update automatically?, click consent to authorize automatic downloads of new versions, if you decline this feature, you can enable it again in preferences.",
+          "Do you want to make Fullcor able to auto update automatically?, click consent to authorize automatic downloads of new versions, if you decline this feature, you can enable it again in preferences.",
       };
       dialog.showMessageBox(mainWindow, dialogOpts).then(response => {
         if (response.response === 0) {

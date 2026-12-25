@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.chipichapa.Fullcor</id>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"></content_rating>
+  <developer id="com.chipichapa">
+    <name>Chipi-Chapa-Corp</name>
+  </developer>
+  <launchable type="desktop-id">com.chipichapa.Fullcor.desktop</launchable>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <url type="bugtracker">https://github.com/Chipi-Chapa-Corp/Fullcor/issues</url>
+  <url type="homepage">https://github.com/Chipi-Chapa-Corp/Fullcor</url>
+  <url type="vcs-browser">https://github.com/Chipi-Chapa-Corp/Fullcor</url>
+  <name>Fullcor</name>
+  <summary>Graphical configurator for Dygma keyboards</summary>
+  <description>
+    <p>Fullcor is an independent fork of Bazecor for configuring Dygma keyboards (Raise, Raise 2, Defy, and Sonsei).</p>
+    <p>Configure keymaps, macros, per-key and underglow LED lighting, and firmware directly on your keyboard without external tools.</p>
+    <ul>
+      <li>
+        <em>Layout Editor:</em> Edit keymaps on-the-fly, copy layers, and set defaults.
+      </li>
+      <li>
+        <em>Macro Editor:</em> Create, manage, and backup macros.
+      </li>
+      <li>
+        <em>Colormap Editor:</em> Customize per-key and underglow LED lighting.
+      </li>
+      <li>
+        <em>Firmware Upgrade:</em> Update keyboard firmware directly from the app.
+      </li>
+    </ul>
+  </description>
+  <screenshots>
+    <screenshot type="default">
+      <image type="source">https://raw.githubusercontent.com/Chipi-Chapa-Corp/Fullcor/refs/heads/main/data/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="1.14.1" date="2026-12-25">
+      <url type="details">https://github.com/Chipi-Chapa-Corp/Fullcor/releases/tag/v1.14.1</url>
+    </release>
+  </releases>
+  <keywords>
+    <keyword>fullcor</keyword>
+    <keyword>bazecor</keyword>
+    <keyword>keyboard</keyword>
+    <keyword>configuration</keyword>
+    <keyword>firmware</keyword>
+    <keyword>dygma</keyword>
+    <keyword>raise</keyword>
+    <keyword>defy</keyword>
+    <keyword>sonsei</keyword>
+    <keyword>keymap</keyword>
+    <keyword>layout</keyword>
+    <keyword>macro</keyword>
+    <keyword>ergonomic</keyword>
+    <keyword>customization</keyword>
+  </keywords>
+</component>

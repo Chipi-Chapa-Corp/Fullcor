@@ -172,7 +172,7 @@ class DelayTab extends React.Component<DelayTabProps, DelayTabState> {
                 type="radio"
                 name="addDelay"
                 id="addRandomDelay"
-                tooltip="You can configure a maximum value and minimum value for each time the macro is executed Bazecor choose a delay between this range."
+                tooltip="You can configure a maximum value and minimum value for each time the macro is executed Fullcor choose a delay between this range."
                 className=""
                 disabled={false}
               />

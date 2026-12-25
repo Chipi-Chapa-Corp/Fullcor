@@ -8,9 +8,9 @@ const store = Store.getStore();
  * default text never says which application it is about. macOS does not show
  * the title, so the text has to name Bazecor too. */
 const updateDialog = {
-  title: "Bazecor Update",
-  detail: "A new version of Bazecor has been downloaded. Restart Bazecor to apply the update.",
-  restartButtonText: "Restart Bazecor",
+  title: "Fullcor Update",
+  detail: "A new version of Fullcor has been downloaded. Restart Fullcor to apply the update.",
+  restartButtonText: "Restart Fullcor",
   laterButtonText: "Later",
 };
 
@@ -22,7 +22,7 @@ const configureAutoUpdate = () => {
       updateSource: {
         type: UpdateSourceType.ElectronPublicUpdateService,
         host: "https://update.electronjs.org",
-        repo: "dygmalab/bazecor",
+        repo: "Chipi-Chapa-Corp/Fullcor",
       },
       updateInterval: "24 hour",
       logger: log,

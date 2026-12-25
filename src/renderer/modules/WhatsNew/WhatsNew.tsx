@@ -57,7 +57,7 @@ function WhatsNew() {
         setLoading(false);
       }
     }
-    fetchContent(`https://api.github.com/repos/Dygmalab/Bazecor/releases/latest`);
+    fetchContent(`https://api.github.com/repos/Chipi-Chapa-Corp/Fullcor/releases/latest`);
   };
 
   return (

@@ -181,7 +181,7 @@ const GeneralSettings = ({
             <IconKeyboard /> Key Layout
           </CardTitle>
           <CardDescription className="mt-1">
-            Select the primary layout you&apos;d like to use as a reference when editing your layout in Bazecor.
+            Select the primary layout you&apos;d like to use as a reference when editing your layout in Fullcor.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -289,7 +289,7 @@ const GeneralSettings = ({
         </CardHeader>
         <CardContent>
           <div className="my-3 flex justify-end">
-            <a href="https://github.com/Dygmalab/Bazecor/releases">
+            <a href="https://github.com/Chipi-Chapa-Corp/Fullcor/releases">
               <Button variant="outline" size="sm" onClick={() => {}}>
                 Github
               </Button>

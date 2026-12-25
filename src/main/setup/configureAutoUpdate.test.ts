@@ -15,10 +15,10 @@ vi.mock("update-electron-app", () => ({
 describe.skipIf(process.platform === "linux")("update dialog", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  test("names Bazecor in the title, the text and the restart button", () => {
+  test("names Fullcor in the title, the text and the restart button", () => {
     configureAutoUpdate();
     const [{ title, detail, restartButtonText }] = vi.mocked(makeUserNotifier).mock.calls[0];
-    [title, detail, restartButtonText].forEach(text => expect(text).toContain("Bazecor"));
+    [title, detail, restartButtonText].forEach(text => expect(text).toContain("Fullcor"));
     expect(vi.mocked(updateElectronApp).mock.calls[0][0]).toMatchObject({ notifyUser: true, onNotifyUser: notifier });
   });
 });

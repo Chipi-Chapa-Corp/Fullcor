@@ -1,28 +1,21 @@
 {
-  "name": "Bazecor",
-  "productName": "Bazecor",
-  "version": "1.14.0",
-  "description": "Bazecor desktop app",
+  "name": "Fullcor",
+  "productName": "Fullcor",
+  "version": "1.14.1",
+  "description": "Fullcor — independent fork of Bazecor, graphical configurator for Dygma keyboards",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/Dygmalab/Bazecor"
+    "url": "https://github.com/Chipi-Chapa-Corp/Fullcor"
   },
   "main": ".webpack/main",
   "scripts": {
     "coverage": "vitest run --coverage",
     "clean": "cross-env rimraf dist && rimraf out && rimraf node_modules",
     "start": "cross-env NODE_ENV=development electron-forge start",
-    "make-dev": "cross-env NODE_ENV=development electron-forge make",
     "package": "electron-forge package",
-    "package-debug": "cross-env DEBUG=electron-forge:* electron-forge make",
-    "make": "electron-forge make",
-    "make-win": "electron-forge make --platform=win32",
-    "make-mac": "electron-forge make --platform=darwin",
-    "make-mac-intel": "electron-forge make --platform=darwin --arch=x64",
-    "make-mac-arm": "electron-forge make --platform=darwin --arch=arm64",
-    "make-lin": "electron-forge make --platform=linux",
-    "make-flatpak": "cross-env BAZECOR_FLATPAK=true electron-forge make --platform=linux --targets=flatpak",
+    "make": "electron-forge make --platform=linux --targets=flatpak",
+    "make-flatpak": "electron-forge make --platform=linux --targets=flatpak",
     "lint": "eslint --ext .ts,.tsx,.js,.jsx .",
     "typeCheck": "tsc --noEmit --skipLibCheck && eslint",
     "prettier": "prettier --write \"./**/*.{js,json,css,scss,md}\"",
@@ -36,14 +29,14 @@
     "dygma",
     "raise",
     "defy",
-    "bazecor"
+    "bazecor",
+    "fullcor"
   ],
   "license": "GPL-3.0-only",
   "author": {
-    "name": "Dygma Lab S.L.",
-    "email": "contact@dygma.com"
+    "name": "Chipi-Chapa-Corp"
   },
-  "homepage": "https://github.com/Dygmalab/Bazecor",
+  "homepage": "https://github.com/Chipi-Chapa-Corp/Fullcor",
   "engines": {
     "node": ">=22.14.0",
     "npm": ">=10.0.0"
@@ -199,20 +192,13 @@
     "node-mac-permissions": "^2.5.0"
   },
   "build": {
-    "appId": "com.dygmalab.bazecor",
+    "appId": "com.chipichapa.Fullcor",
     "artifactName": "${productName}-${version}.${ext}",
     "linux": {
       "target": [
-        "AppImage",
         "flatpak"
       ],
       "category": "Utility"
-    },
-    "mac": {
-      "category": "public.app-category.utilities",
-      "target": [
-        "default"
-      ]
     }
   },
   "resolutions": {

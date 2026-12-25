@@ -1,85 +1,47 @@
-# Bazecor
+# Fullcor
 
-![Bazecor screenshot](data/screenshot.png)
+> [!NOTE]
+> Fullcor is an independent fork of [Bazecor](https://github.com/Dygmalab/Bazecor) by Dygma Lab S.L., maintained by [Chipi-Chapa-Corp](https://github.com/Chipi-Chapa-Corp) with custom quality-of-life improvements and Linux Flatpak releases.
+
+![Fullcor screenshot](data/screenshot.png)
 
 ## About
 
-Bazecor is the graphical configurator for the Dygma Raise & Defy. While still heavily under development, it's at a stage where it is already usable.
+Fullcor is a graphical configurator for Dygma keyboards (Raise, Raise 2, Defy, and Sonsei). It configures keymaps, macros, per-key and underglow LED lighting, and firmware directly on the keyboard without requiring external tools.
 
-The primary purpose of the application is to allow one to configure their keyboard without having to compile or flash firmware, by storing the configuration on the keyboard itself, in EEPROM. There are no external tools required, just Bazecor itself.
+## Install (Linux Flatpak)
 
-## Features
+Add the Fullcor Flatpak repository and install:
 
-* **Layout editor** to edit the keymap on-the-fly, with the ability to copy one
-  layer to another, and to set a default one.
-* **Macro editor** to create and manage macros for the keyboard, it also allows you to backup a single macro or all of them, so you can share them with more Raise users or just back them up.
-* **Colormap editor** to edit the per-key and underglow LED colormap.
-* **Firmware upgrade** to upload new versions of the firmware that ships with the application.
+```bash
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak remote-add --user --if-not-exists fullcor https://chipi-chapa-corp.github.io/Fullcor/flatpak/fullcor.flatpakrepo
+flatpak install --user fullcor com.chipichapa.Fullcor
+```
 
-## Supported operating systems
-
-Bazecor is supported on all three major operating systems, we test our releases on Windows 10, MacOS, and Ubuntu LTS.
-
-The protocol Bazecor uses to communicate with the keyboard requires USB serial
-support, which is known to be problematic on Windows prior to Windows 10.
-
-## Reporting issues
-
-Bazecor is beta quality software. There will be bugs, missing features and
-non-obvious things. Reporting any and all of these help us make the software
-better, please feel free to [open issues][issues] liberally!
-
- [issues]: https://github.com/Dygmalab/Bazecor/issues
+Standalone `.flatpak` bundles are also published on [GitHub Releases](https://github.com/Chipi-Chapa-Corp/Fullcor/releases).
 
 ## Development
 
-To launch the development environment, simply install nodejs and yarn (check node version in package.json engine.node) then type `yarn && yarn start`.
+Requires Node.js >= 22.14.0, Yarn (via Corepack), `flatpak-builder`, `ostree`, `elfutils`, `libudev-dev`, and `libusb-1.0-0-dev`.
 
-To do a local production build without signing the executable use `yarn run make-dev`.
-
-To do a production build, use `yarn run make`, or limit it to a particular OS:
-
-| OS      | Architecture | Command                   |
-|---------|--------------|---------------------------|
-| Windows |              | `yarn run make-win`       |
-| macOS   |              | `yarn run make-mac`       |
-| macOS   | x64          | `yarn run make-mac-intel` |
-| macOS   | arm64        | `yarn run make-mac-arm`   |
-| Linux   |              | `yarn run make-lin`       |
-| Linux   | Flatpak      | `yarn run make-flatpak`   |
-
-See the `scripts` section of `package.json` for more scripts.
-
-`make-lin` builds the AppImage. The Flatpak is only built by `make-flatpak` (or with `BAZECOR_FLATPAK=true`), since it needs `flatpak-builder` and `eu-strip` (from `elfutils`) installed, and the Flathub remote configured as shown below.
-
-### Development on Windows
-
-If you are using Windows, you will need `node-gyp` and `python3`:
-
-```sh
-# install python3 using winget
-# note that python 3.12 doesn't work
-winget install python.python.3.10.0
-
-# install node-gyp
-npm install -g node-gyp
+```bash
+yarn install --frozen-lockfile
+yarn start
 ```
 
-If you are using WSL (with ubuntu), you will also need `libudev-dev`. To build the Flatpak, you will also need `flatpak-builder` and to configure flatpak if you haven't done so:
+Build the Flatpak bundle:
 
-```sh
-# Install system dependencies 
-sudo apt update
-sudo apt install flatpak-builder libudev-dev
-
-# Add User-level Flathub remote
-flatpak remote-add --user flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+```bash
+yarn make-flatpak
 ```
 
-## Additional Information
+Run tests:
 
-To get more information about our efforts, how Bazecor communicates with the Raise and the latest development news, please check the links below
+```bash
+yarn test --run
+```
 
-* [News](https://github.com/Dygmalab/Bazecor/blob/development/NEWS.md)
-* [Code of conduct](https://github.com/Dygmalab/Bazecor/blob/development/CODE_OF_CONDUCT.md)
-* [How does Bazecor program the Raise Keyboard?](https://github.com/Dygmalab/Bazecor/blob/development/FOCUS_API.md)
+## License
+
+GPL-3.0-only, inherited from [Dygmalab/Bazecor](https://github.com/Dygmalab/Bazecor). See [COPYING](COPYING).

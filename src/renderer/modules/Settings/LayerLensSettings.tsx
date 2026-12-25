@@ -127,8 +127,8 @@ const LayerLensSettings = () => {
           <div className="mb-3 rounded-md border border-orange-200/60 bg-orange-100/40 dark:border-orange-200/30 dark:bg-orange-200/10 p-3">
             <p className="m-0 text-sm font-semibold tracking-tight text-orange-200">Input Monitoring permission required</p>
             <p className="mt-1 mb-2 text-xs text-gray-500 dark:text-gray-100">
-              macOS is blocking Bazecor from receiving layer and overlay key events from your keyboard. Enable Bazecor under
-              Privacy &amp; Security → Input Monitoring, then restart Bazecor (closing the window is not enough while it runs in
+              macOS is blocking Fullcor from receiving layer and overlay key events from your keyboard. Enable Fullcor under
+              Privacy &amp; Security → Input Monitoring, then restart Fullcor (closing the window is not enough while it runs in
               the background).
             </p>
             <div className="flex gap-2">
@@ -144,7 +144,7 @@ const LayerLensSettings = () => {
                 className="rounded-md px-3 py-1.5 text-xs font-semibold border border-orange-200/60 text-orange-200 hover:bg-orange-200/10 transition-colors"
                 onClick={() => ipcRenderer.send("lens:relaunch")}
               >
-                Restart Bazecor
+                Restart Fullcor
               </button>
             </div>
           </div>
@@ -191,7 +191,7 @@ const LayerLensSettings = () => {
                   </TooltipTrigger>
                   <TooltipContent>
                     <p className="max-w-xs">
-                      Keeps Bazecor in the system tray when you close its window (and starts it at login), so Layer Lens stays
+                      Keeps Fullcor in the system tray when you close its window (and starts it at login), so Layer Lens stays
                       available at all times.
                     </p>
                   </TooltipContent>

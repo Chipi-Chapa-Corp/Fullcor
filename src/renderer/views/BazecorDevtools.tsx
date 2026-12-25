@@ -265,7 +265,7 @@ const BazecorDevtools = () => {
   return (
     <div className="h-full">
       <div className="px-3 h-full">
-        <PageHeader text="Bazecor dev tools" />
+        <PageHeader text="Fullcor dev tools" />
         <div className="columns-3 gap-4">
           <div className="w-full py-4">
             <h4>HID Testing Buttons</h4>

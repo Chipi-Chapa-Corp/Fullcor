@@ -1,0 +1,8 @@
+[Flatpak Ref]
+Name=com.chipichapa.Fullcor
+Branch=stable
+Title=Fullcor
+Url=https://chipi-chapa-corp.github.io/Fullcor/flatpak
+RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+IsRuntime=false
+SuggestRemoteName=fullcor

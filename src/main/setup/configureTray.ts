@@ -100,7 +100,7 @@ function buildTrayMenu(): Menu {
   menuOpacity = settings.opacity;
   menuAutoShowDuration = settings.overlayAutoShowDuration;
   return Menu.buildFromTemplate([
-    { label: "Open Bazecor", click: () => openMainWindow() },
+    { label: "Open Fullcor", click: () => openMainWindow() },
     { label: "Toggle Layer Lens", click: () => overlayController.toggleOverlay() },
     // A checkbox, like "Show on layer change" below: Resize Mode stays on until
     // it is turned off again, and as a plain "Toggle …" item the menu gave no way
@@ -171,7 +171,7 @@ function createTray(): void {
     icon = icon.resize({ width: 16, height: 16 });
   }
   tray = new Tray(icon);
-  tray.setToolTip("Bazecor");
+  tray.setToolTip("Fullcor");
   tray.setContextMenu(buildTrayMenu());
   tray.on("double-click", () => openMainWindow());
 }
@@ -181,7 +181,7 @@ function destroyTray(): void {
   tray = null;
 }
 
-const LINUX_AUTOSTART_FILE = path.join(os.homedir(), ".config", "autostart", "bazecor.desktop");
+const LINUX_AUTOSTART_FILE = path.join(os.homedir(), ".config", "autostart", "fullcor.desktop");
 
 function applyLoginItem(enabled: boolean): void {
   // In dev process.execPath is the bare electron binary — don't register that.
@@ -199,7 +199,7 @@ function applyLoginItem(enabled: boolean): void {
         fs.mkdirSync(path.dirname(LINUX_AUTOSTART_FILE), { recursive: true });
         fs.writeFileSync(
           LINUX_AUTOSTART_FILE,
-          `[Desktop Entry]\nType=Application\nName=Bazecor\nExec=${exe} --hidden\nX-GNOME-Autostart-enabled=true\n`,
+          `[Desktop Entry]\nType=Application\nName=Fullcor\nExec=${exe} --hidden\nX-GNOME-Autostart-enabled=true\n`,
         );
       } else {
         fs.rmSync(LINUX_AUTOSTART_FILE, { force: true });
